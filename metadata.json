@@ -1,6 +1,0 @@
-{
-  "name": "Nexo AI",
-  "description": "Asistente de inteligencia artificial en la nube con Gemini, análisis multimodal, razonamiento profundo e historial sincronizado.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
