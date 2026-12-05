@@ -1,0 +1,163 @@
+{
+  "entities": {
+    "AllowedUser": {
+      "title": "AllowedUser",
+      "description": "Email allowlist entry controlling RLS access to Nexo AI cloud resources.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Normalized lowercase Google account email authorized to access the server."
+        },
+        "addedBy": {
+          "type": "string",
+          "description": "Firebase UID of the administrator who granted access."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional short label describing the invited user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() at grant time."
+        }
+      },
+      "required": [
+        "email",
+        "addedBy",
+        "note",
+        "createdAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A cloud-synced AI chat conversation owned by an authenticated, allowlisted user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the conversation owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the conversation (1 to 120 characters)."
+        },
+        "modeId": {
+          "type": "string",
+          "enum": ["general", "code", "writer", "tutor", "analyst"],
+          "description": "Active AI assistant mode identifier."
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "description": "Truncated preview of the latest message in the thread."
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Total number of messages in the conversation."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the user pinned this conversation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() at creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on each update."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "modeId",
+        "lastMessagePreview",
+        "messageCount",
+        "pinned",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A single user or Gemini model turn within a conversation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Denormalized owner UID matching the parent user path."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "model"],
+          "description": "Author role for multi-turn Gemini chat history."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text content (1 to 32000 characters)."
+        },
+        "modeId": {
+          "type": "string",
+          "enum": ["general", "code", "writer", "tutor", "analyst"],
+          "description": "AI assistant mode active during this turn."
+        },
+        "hasAttachment": {
+          "type": "boolean",
+          "description": "Whether the turn included an image attachment sent to cloud vision."
+        },
+        "modelUsed": {
+          "type": "string",
+          "description": "Cloud Gemini model identifier used for this response."
+        },
+        "deepThinking": {
+          "type": "boolean",
+          "description": "Whether deep reasoning mode was active."
+        },
+        "orderIndex": {
+          "type": "integer",
+          "description": "Sequential zero-based turn index inside the conversation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "role",
+        "text",
+        "modeId",
+        "hasAttachment",
+        "modelUsed",
+        "deepThinking",
+        "orderIndex",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/allowed_users/{email}": {
+      "schema": {
+        "$ref": "#/entities/AllowedUser"
+      },
+      "description": "Server-side RLS allowlist of authorized user emails."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": {
+        "$ref": "#/entities/Conversation"
+      },
+      "description": "User-scoped AI conversation metadata documents."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ChatMessage"
+      },
+      "description": "Ordered message turns belonging to a user's conversation."
+    }
+  }
+}

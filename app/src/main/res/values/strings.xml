@@ -1,0 +1,93 @@
+<resources>
+    <string name="app_name">Nexo AI</string>
+    <string name="hero_banner_description">Ilustración neuronal de Nexo AI en la nube</string>
+    <string name="auth_badge_cloud">100% EN LA NUBE · GEMINI</string>
+    <string name="auth_headline">Inteligencia real, sin límites locales</string>
+    <string name="auth_subheadline">Conversa en streaming con Gemini, analiza imágenes y sincroniza tus chats de forma segura en la nube.</string>
+    <string name="auth_feature_cloud">Inferencia en la nube con conmutación automática</string>
+    <string name="auth_feature_vision">Visión multimodal para fotos y capturas</string>
+    <string name="auth_feature_reasoning">Modo de razonamiento profundo y 5 especialistas</string>
+    <string name="auth_google_sign_in">Continuar con Google</string>
+    <string name="auth_signing_in">Conectando tu cuenta…</string>
+    <string name="auth_error_prefix">No se pudo iniciar sesión: %1$s</string>
+
+    <string name="nav_open_drawer">Abrir menú de conversaciones</string>
+    <string name="nav_new_chat">Nueva conversación</string>
+    <string name="nav_cloud_badge">Nube · Gemini</string>
+    <string name="nav_cloud_info_title">Motor en la nube</string>
+    <string name="nav_cloud_info_body">Nexo AI ejecuta toda su inteligencia en servidores de Google a través de Firebase AI Logic (gemini-4-hydrogen con respaldo automático gemini-3.5-flash-lite). Nunca procesa modelos pesados en tu dispositivo.</string>
+    <string name="nav_close">Cerrar</string>
+    <string name="nav_sign_out">Cerrar sesión</string>
+    <string name="nav_search_placeholder">Buscar conversaciones…</string>
+    <string name="nav_pinned_section">Fijadas</string>
+    <string name="nav_recent_section">Recientes</string>
+    <string name="nav_empty_history">Aún no tienes conversaciones guardadas. ¡Empieza un chat arriba!</string>
+    <string name="nav_pin_action">Fijar conversación</string>
+    <string name="nav_unpin_action">Desfijar conversación</string>
+    <string name="nav_delete_action">Eliminar conversación</string>
+
+    <string name="chat_empty_title">¿En qué trabajamos hoy?</string>
+    <string name="chat_empty_subtitle">Elige un especialista o escribe cualquier consulta. Tu pregunta viaja cifrada a la nube.</string>
+    <string name="chat_deep_thinking">Razonamiento profundo</string>
+    <string name="chat_deep_thinking_desc">Mayor análisis antes de responder</string>
+    <string name="chat_input_placeholder">Escribe a Nexo AI…</string>
+    <string name="chat_attach_image">Adjuntar imagen</string>
+    <string name="chat_remove_attachment">Quitar imagen adjunta</string>
+    <string name="chat_send_message">Enviar mensaje</string>
+    <string name="chat_stop_generation">Detener respuesta</string>
+    <string name="chat_copy_message">Copiar respuesta</string>
+    <string name="chat_share_message">Compartir respuesta</string>
+    <string name="chat_regenerate_message">Regenerar respuesta</string>
+    <string name="chat_copy_code">Copiar código</string>
+    <string name="chat_copied_toast">Copiado al portapapeles</string>
+    <string name="chat_thinking_status">Pensando en la nube…</string>
+    <string name="chat_attachment_badge">Imagen analizada</string>
+    <string name="chat_error_retry">Reintentar</string>
+    <string name="chat_error_dismiss">Descartar</string>
+    <string name="chat_default_title">Nueva conversación</string>
+    <string name="chat_image_only_prompt">Analiza esta imagen en detalle y dime qué ves.</string>
+    <string name="chat_timeout_error">La respuesta tardó demasiado en la nube. Inténtalo de nuevo.</string>
+    <string name="chat_empty_response_error">El modelo en la nube devolvió una respuesta vacía.</string>
+    <string name="chat_image_load_error">No se pudo leer la imagen seleccionada.</string>
+
+    <string name="rls_denied_title">Acceso restringido</string>
+    <string name="rls_denied_body">Este servidor está protegido con control de acceso RLS. Solo cuentas autorizadas pueden conectarse a Nexo AI.</string>
+    <string name="rls_denied_account">Cuenta actual: %1$s</string>
+    <string name="rls_denied_retry">Verificar de nuevo</string>
+    <string name="rls_manage_button">Acceso al servidor (RLS)</string>
+    <string name="rls_dialog_title">Control de acceso (RLS)</string>
+    <string name="rls_dialog_subtitle">Solo las cuentas en esta lista pueden leer datos o usar el servidor de IA.</string>
+    <string name="rls_admin_badge">Administrador principal</string>
+    <string name="rls_email_placeholder">correo@ejemplo.com</string>
+    <string name="rls_note_placeholder">Etiqueta (ej. Equipo)</string>
+    <string name="rls_add_button">Autorizar</string>
+    <string name="rls_revoke_action">Revocar acceso</string>
+    <string name="rls_empty_list">Solo tú tienes acceso por ahora. Agrega correos autorizados arriba.</string>
+    <string name="rls_invalid_email">Ingresa un correo electrónico válido.</string>
+
+    <string name="studio_title">Motor e inteligencia en la nube</string>
+    <string name="studio_subtitle">Elige el modelo Gemini y ajusta cómo razona y responde en la nube.</string>
+    <string name="studio_model_section">Modelo en la nube</string>
+    <string name="studio_thinking_section">Nivel de razonamiento</string>
+    <string name="studio_length_section">Extensión de respuestas</string>
+    <string name="studio_temperature_section">Creatividad (temperatura)</string>
+    <string name="studio_custom_instructions_label">Instrucciones personalizadas</string>
+    <string name="studio_custom_instructions_hint">Ej: Responde siempre con ejemplos prácticos y tono directo…</string>
+    <string name="studio_reset_defaults">Restablecer ajustes</string>
+    <string name="studio_blaze_note">Nota: Gemini 4 Argon requiere plan Blaze activo en Firebase; si no está habilitado, usa Hydrogen o Flash.</string>
+
+    <string name="chat_listen_message">Escuchar respuesta</string>
+    <string name="chat_stop_listening">Detener audio</string>
+    <string name="chat_quick_summarize">Resumir</string>
+    <string name="chat_quick_simplify">Más simple</string>
+    <string name="chat_quick_translate">Traducir al inglés</string>
+    <string name="chat_quick_summarize_prompt">Resume tu respuesta anterior en 4 puntos clave claros.</string>
+    <string name="chat_quick_simplify_prompt">Explícame tu respuesta anterior de forma mucho más sencilla y con un ejemplo cotidiano.</string>
+    <string name="chat_quick_translate_prompt">Traduce tu respuesta anterior al inglés manteniendo el formato y tono.</string>
+
+    <string name="nav_rename_action">Renombrar conversación</string>
+    <string name="nav_rename_title">Renombrar chat</string>
+    <string name="nav_rename_placeholder">Título de la conversación</string>
+    <string name="nav_save">Guardar</string>
+    <string name="nav_cancel">Cancelar</string>
+</resources>

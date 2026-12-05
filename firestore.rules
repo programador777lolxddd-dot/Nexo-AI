@@ -1,0 +1,191 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailId(email) {
+      return email is string &&
+             email.size() >= 5 &&
+             email.size() <= 254 &&
+             email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+             email == email.lower();
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() &&
+             request.auth.token.email is string &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() &&
+             request.auth.token.email.lower() == 'programador777lolxddd@gmail.com';
+    }
+
+    // Row-Level Security (RLS) allowlist gate:
+    // Only the bootstrapped admin and emails explicitly added to /allowed_users/{email} may access the server.
+    function isAllowlistedUser() {
+      return isVerifiedEmail() &&
+             (
+               isAdmin() ||
+               exists(/databases/$(database)/documents/allowed_users/$(request.auth.token.email.lower()))
+             );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidModeId(modeId) {
+      return modeId is string && modeId in ['general', 'code', 'writer', 'tutor', 'analyst'];
+    }
+
+    function isValidAllowedUser(data, emailId) {
+      return data.email is string &&
+             data.email == emailId &&
+             isValidEmailId(data.email) &&
+             data.addedBy is string &&
+             data.addedBy == request.auth.uid &&
+             data.note is string &&
+             data.note.size() <= 100 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidConversation(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 120 &&
+             isValidModeId(data.modeId) &&
+             data.lastMessagePreview is string &&
+             data.lastMessagePreview.size() <= 300 &&
+             data.messageCount is int &&
+             data.messageCount >= 0 &&
+             data.pinned is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidChatMessage(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.role is string &&
+             data.role in ['user', 'model'] &&
+             data.text is string &&
+             data.text.size() >= 1 &&
+             data.text.size() <= 32000 &&
+             isValidModeId(data.modeId) &&
+             data.hasAttachment is bool &&
+             data.modelUsed is string &&
+             data.modelUsed.size() <= 64 &&
+             data.deepThinking is bool &&
+             data.orderIndex is int &&
+             data.orderIndex >= 0 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    // RLS Allowlist Registry (admin-managed; verified user may check only their own entry)
+    match /allowed_users/{email} {
+      allow get: if isVerifiedEmail() && (isAdmin() || request.auth.token.email.lower() == email);
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+                       isValidEmailId(email) &&
+                       incoming().keys().hasAll(['email', 'addedBy', 'note', 'createdAt']) &&
+                       incoming().keys().hasOnly(['email', 'addedBy', 'note', 'createdAt']) &&
+                       isValidAllowedUser(incoming(), email);
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidEmailId(email);
+    }
+
+    // User-scoped AI conversations (gated by owner + RLS allowlist)
+    match /users/{userId}/conversations/{conversationId} {
+      allow list: if isOwner(userId) && isAllowlistedUser();
+      allow get: if isOwner(userId) && isAllowlistedUser() && isValidId(conversationId);
+
+      allow create: if isOwner(userId) &&
+                       isAllowlistedUser() &&
+                       isValidId(conversationId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'modeId', 'lastMessagePreview',
+                         'messageCount', 'pinned', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'modeId', 'lastMessagePreview',
+                         'messageCount', 'pinned', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidConversation(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isAllowlistedUser() &&
+                       isValidId(conversationId) &&
+                       isValidConversation(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'modeId', 'lastMessagePreview',
+                         'messageCount', 'pinned', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isAllowlistedUser() && isValidId(conversationId);
+
+      // Ordered message turns inside a conversation
+      match /messages/{messageId} {
+        allow list: if isOwner(userId) && isAllowlistedUser();
+        allow get: if isOwner(userId) && isAllowlistedUser() && isValidId(conversationId) && isValidId(messageId);
+
+        allow create: if isOwner(userId) &&
+                         isAllowlistedUser() &&
+                         isValidId(conversationId) &&
+                         isValidId(messageId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'role', 'text', 'modeId',
+                           'hasAttachment', 'modelUsed', 'deepThinking',
+                           'orderIndex', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'role', 'text', 'modeId',
+                           'hasAttachment', 'modelUsed', 'deepThinking',
+                           'orderIndex', 'createdAt'
+                         ]) &&
+                         isValidChatMessage(incoming(), userId) &&
+                         (
+                           exists(/databases/$(database)/documents/users/$(userId)/conversations/$(conversationId)) ||
+                           existsAfter(/databases/$(database)/documents/users/$(userId)/conversations/$(conversationId))
+                         );
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isAllowlistedUser() && isValidId(conversationId) && isValidId(messageId);
+      }
+    }
+  }
+}
